@@ -6,6 +6,7 @@ export const COLORS = {
   text: '#ffffff',
   muted: '#b9a9d9',
   overlay: 0x000000,
+  barTrack: 0x3a2a5e,
   seam: 0x1a1030,
 };
 

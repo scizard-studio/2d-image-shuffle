@@ -3,6 +3,7 @@ import { GameScene } from './scenes/GameScene';
 import { HomeScene } from './scenes/HomeScene';
 import { LevelsScene } from './scenes/LevelsScene';
 import { SettingsScene } from './scenes/SettingsScene';
+import { SplashScene } from './scenes/SplashScene';
 import { COLORS } from './ui/theme';
 
 const preventDefault = (event: Event) => event.preventDefault();
@@ -23,5 +24,5 @@ new Phaser.Game({
   input: {
     activePointers: 3,
   },
-  scene: [HomeScene, LevelsScene, SettingsScene, GameScene],
+  scene: [SplashScene, HomeScene, LevelsScene, SettingsScene, GameScene],
 });

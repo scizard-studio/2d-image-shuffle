@@ -6,6 +6,11 @@
   NODE_VERSION = "22"
 
 [[headers]]
-  for = "/assets/*"
+  for = "/assets/index-*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/assets/phaser-*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"

@@ -4,6 +4,8 @@ export interface Level {
   grid: number;
   imageKey: string;
   imageUrl: string;
+  thumbKey: string;
+  thumbUrl: string;
 }
 
 const CHAPTERS = [
@@ -28,6 +30,8 @@ export const LEVELS: Level[] = CHAPTERS.flatMap(({ levels, grid }, chapterIndex)
       grid,
       imageKey: `level-${number}`,
       imageUrl: `assets/images/puzzles/chapter-${chapter}/level-${number}.webp`,
+      thumbKey: `thumb-${number}`,
+      thumbUrl: `assets/images/thumbnails/chapter-${chapter}/level-${number}.webp`,
     };
   });
 });
