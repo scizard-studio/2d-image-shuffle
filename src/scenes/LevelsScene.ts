@@ -1,6 +1,5 @@
 import Phaser from 'phaser';
 import { CHAPTER_COUNT, levelsInChapter } from '../levels';
-import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { progress } from '../progress';
 import { COLORS, FONT } from '../ui/theme';
@@ -24,7 +23,6 @@ export class LevelsScene extends Phaser.Scene {
   create(data: { chapter?: number }) {
     const chapter = data.chapter ?? progress.latestUnlocked.chapter;
     const levels = levelsInChapter(chapter);
-    music.play('menu');
     const { width, height } = this.scale;
 
     createHeader(this, `Chapter ${chapter}`, {
