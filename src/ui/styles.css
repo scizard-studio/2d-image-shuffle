@@ -607,7 +607,7 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 4px;
   margin-top: 12px;
 }
 
@@ -615,7 +615,7 @@ img {
   flex: 1;
   display: flex;
   justify-content: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .world-icon {
@@ -629,12 +629,12 @@ img {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
+  width: 32px;
+  height: 32px;
   border-radius: 9999px;
   background: var(--surface-high);
   color: var(--on-surface-variant);
-  font-size: 20px;
+  font-size: 17px;
   transition:
     transform 200ms var(--ease-enter),
     background 200ms;
@@ -801,6 +801,10 @@ img {
   gap: 8px;
   margin-top: 12px;
   min-height: 36px;
+}
+
+.challenge-bar > .tag {
+  align-self: center;
 }
 
 .challenge-chips {

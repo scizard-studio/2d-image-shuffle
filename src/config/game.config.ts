@@ -5,7 +5,8 @@
 
 export type Tier = 'easy' | 'medium' | 'hard' | 'superHard';
 export type Challenge = 'moves' | 'time' | 'streak';
-export type WorldId = 'animals' | 'places' | 'food' | 'nature' | 'cities';
+export type WorldId =
+  'animals' | 'places' | 'food' | 'nature' | 'cities' | 'flowers' | 'ocean' | 'space';
 
 export interface LevelConfig {
   /** Path inside assets/images/{puzzles,thumbnails}/ without extension. */
@@ -19,7 +20,15 @@ export interface LevelConfig {
 export interface WorldConfig {
   id: WorldId;
   color: string;
-  icon: 'pets' | 'photo_camera' | 'restaurant' | 'landscape' | 'location_city';
+  icon:
+    | 'pets'
+    | 'photo_camera'
+    | 'restaurant'
+    | 'landscape'
+    | 'location_city'
+    | 'local_florist'
+    | 'scuba_diving'
+    | 'rocket_launch';
   levels: LevelConfig[];
 }
 
@@ -249,6 +258,78 @@ export const WORLDS: WorldConfig[] = [
         'time',
         'moves',
       ),
+    ],
+  },
+  {
+    id: 'flowers',
+    color: '#F472B6',
+    icon: 'local_florist',
+    levels: [
+      level('flowers/01', unsplash('Aamir Ahmad', 'Jk_RWcb8fXg'), 5, 'easy', 'moves'),
+      level('flowers/02', unsplash('Gaku Suyama', '-phfZCzd2SQ'), 5, 'easy', 'time'),
+      level('flowers/03', unsplash('Dan Mall', 'AMGmK7a-MQ0'), 5, 'medium', 'moves'),
+      level('flowers/04', unsplash('Jean Carlo Emer', '3U7SJ2YRDcs'), 5, 'medium', 'streak'),
+      level('flowers/05', unsplash('LanFeng', 'oi9iEi79sqQ'), 6, 'hard', 'moves', 'time'),
+      level('flowers/06', unsplash('Victor Malyushev', 'w_N-XCjiM0o'), 5, 'easy', 'time'),
+      level('flowers/07', unsplash('HANVIN CHEONG', 'JhHpZbfTCKs'), 5, 'medium', 'streak'),
+      level(
+        'flowers/08',
+        unsplash('Carlita Benazito', 'vnd50_tpkqg'),
+        6,
+        'hard',
+        'moves',
+        'streak',
+      ),
+      level('flowers/09', unsplash('Zhang Yi', 'oJihxfeggDs'), 5, 'medium', 'moves'),
+      level('flowers/10', unsplash('Zhang Yi', 'MXa5vxT_OV4'), 6, 'superHard', 'time', 'moves'),
+    ],
+  },
+  {
+    id: 'ocean',
+    color: '#22D3EE',
+    icon: 'scuba_diving',
+    levels: [
+      level('ocean/01', unsplash('David Clode', 'NmDsbpbeO60'), 5, 'easy', 'moves'),
+      level('ocean/02', unsplash('Josh Miller', 'AEZEx7encQs'), 5, 'easy', 'time'),
+      level('ocean/03', unsplash('David Clode', 'BkGivh8SXOU'), 5, 'medium', 'moves'),
+      level('ocean/04', unsplash('Jannet Serhan', 'G4sk0CjA8Rc'), 5, 'medium', 'streak'),
+      level(
+        'ocean/05',
+        unsplash('Pascal van de Vendel', 'CNdMGaVEozQ'),
+        6,
+        'hard',
+        'moves',
+        'time',
+      ),
+      level('ocean/06', unsplash('Florian Olivo', 'GVe30cQ8CWU'), 5, 'easy', 'time'),
+      level('ocean/07', unsplash('Tandya Rachmat', 'LJvopOmosa4'), 6, 'medium', 'streak'),
+      level(
+        'ocean/08',
+        unsplash('Pascal van de Vendel', '9ByCv8zGaCA'),
+        6,
+        'hard',
+        'moves',
+        'streak',
+      ),
+      level('ocean/09', unsplash('Chris Hardy', 'k0oEJG6KouY'), 5, 'medium', 'moves'),
+      level('ocean/10', unsplash('Nuno Alves', 'sr12AZDzi9o'), 6, 'superHard', 'time', 'moves'),
+    ],
+  },
+  {
+    id: 'space',
+    color: '#C084FC',
+    icon: 'rocket_launch',
+    levels: [
+      level('space/01', unsplash('Daniel Olah', 'HNkgPFBShSw'), 6, 'easy', 'moves'),
+      level('space/02', unsplash('Kartik', '6yP6rExNq8s'), 6, 'easy', 'time'),
+      level('space/03', unsplash('Sheng Hu', 'Aym7BxGehYo'), 6, 'medium', 'moves'),
+      level('space/04', unsplash('Aron Visuals', 'Gk0HKcqv6M0'), 6, 'medium', 'streak'),
+      level('space/05', unsplash('Aron Visuals', 'YzweiofnOBo'), 6, 'hard', 'moves', 'time'),
+      level('space/06', unsplash('Aron Visuals', 'exZKFlP5jZA'), 6, 'easy', 'time'),
+      level('space/07', unsplash('David Becker', '5_lSZqM4nMM'), 6, 'medium', 'streak'),
+      level('space/08', unsplash('Paris Bilal', 'rNfHSL930JM'), 6, 'hard', 'moves', 'streak'),
+      level('space/09', unsplash('Aron Visuals', 'GdP2aN8GS7k'), 6, 'medium', 'moves'),
+      level('space/10', unsplash('David Docil', 'VA7oK-OCj9g'), 7, 'superHard', 'time', 'moves'),
     ],
   },
 ];

@@ -13,6 +13,8 @@ import { showScreen, type Scope } from '../router';
 import { levelsScreen } from './levels';
 import { settingsScreen } from './settings';
 
+const COLLAGE_SIZE = 5;
+
 export function homeScreen(scope: Scope) {
   const next = player.nextLevel;
   const current = next ?? LEVELS[LEVELS.length - 1];
@@ -24,7 +26,9 @@ export function homeScreen(scope: Scope) {
   const background = h(
     'div',
     { class: 'home-bg', 'aria-hidden': 'true' },
-    ...WORLDS.map((_, i) => h('img', { src: levelsInWorld(i)[0].thumbUrl, alt: '' })),
+    ...WORLDS.slice(0, COLLAGE_SIZE).map((_, i) =>
+      h('img', { src: levelsInWorld(i)[0].thumbUrl, alt: '' }),
+    ),
   );
 
   const worldCard = h(

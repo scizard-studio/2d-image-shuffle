@@ -179,17 +179,20 @@ export function gameScreen(scope: Scope, level: Level) {
   });
 
   // ---------- Layout ----------
-  const titleParts: (Node | string)[] = [t('game.title', { level: level.number })];
-  const tag = tierTag(level.tier);
-  if (tag) titleParts.push(tag);
 
   const root = h(
     'div',
     { class: 'screen see-through' },
-    header(scope, iconButton('pause', t('a11y.pause'), pause), titleParts, 'game-header'),
+    header(
+      scope,
+      iconButton('pause', t('a11y.pause'), pause),
+      [t('game.title', { level: level.number })],
+      'game-header',
+    ),
     h(
       'section',
       { class: 'challenge-bar' },
+      tierTag(level.tier),
       chips,
       session.limits.streakSeconds !== null ? streakBar : null,
     ),

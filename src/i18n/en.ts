@@ -9,6 +9,9 @@ export const en = {
   'world.food': 'Food',
   'world.nature': 'Nature',
   'world.cities': 'Cities',
+  'world.flowers': 'Flowers & Gardens',
+  'world.ocean': 'Ocean Life',
+  'world.space': 'Space',
 
   'tier.easy': 'EASY',
   'tier.medium': 'MEDIUM',
