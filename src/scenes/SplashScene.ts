@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { MUSIC_TRACKS } from '../audio/music';
 import { LEVELS } from '../levels';
 import { COLORS } from '../ui/theme';
 import { createTitle } from '../ui/widgets';
@@ -34,19 +35,20 @@ export class SplashScene extends Phaser.Scene {
     draw(0);
 
     let thumbnailsLoaded = 0;
-    let picturesDownloaded = 0;
-    const total = LEVELS.length * 2;
-    const update = () => draw((thumbnailsLoaded + picturesDownloaded) / total);
+    let filesDownloaded = 0;
+    const downloadUrls = [...LEVELS.map((l) => l.imageUrl), ...Object.values(MUSIC_TRACKS)];
+    const total = LEVELS.length + downloadUrls.length;
+    const update = () => draw((thumbnailsLoaded + filesDownloaded) / total);
 
-    // Full pictures are only downloaded into the browser cache here; they are decoded per level
-    // to keep GPU memory low. Failures are ignored because the game scene loads them on demand.
+    // Full pictures and music are only downloaded into the browser cache here. Pictures are decoded
+    // per level to keep GPU memory low; failures are ignored because they also load on demand.
     const downloads = Promise.all(
-      LEVELS.map((level) =>
-        fetch(level.imageUrl)
+      downloadUrls.map((url) =>
+        fetch(url)
           .then((response) => response.blob())
           .catch(() => undefined)
           .finally(() => {
-            picturesDownloaded++;
+            filesDownloaded++;
             update();
           }),
       ),

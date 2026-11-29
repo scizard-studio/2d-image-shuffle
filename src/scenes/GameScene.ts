@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { LEVELS, type Level } from '../levels';
+import { music } from '../audio/music';
 import { sfx } from '../audio/sfx';
 import { progress } from '../progress';
 import { SwapPuzzle } from '../puzzle/SwapPuzzle';
@@ -51,6 +52,7 @@ export class GameScene extends Phaser.Scene {
 
   create(data: { level: number }) {
     this.level = LEVELS[data.level - 1];
+    music.play('puzzle');
     this.pieces = [];
     this.drag = null;
     this.busy = false;

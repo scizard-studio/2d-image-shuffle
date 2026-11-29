@@ -2,6 +2,7 @@ import { LEVELS } from './levels';
 
 const UNLOCKED_KEY = 'fairytale-adventure.unlocked';
 const SOUND_KEY = 'fairytale-adventure.sound';
+const MUSIC_KEY = 'fairytale-adventure.music';
 
 function read(key: string): string | null {
   try {
@@ -21,6 +22,7 @@ function write(key: string, value: string) {
 
 let unlocked = Math.min(Math.max(1, Number(read(UNLOCKED_KEY)) || 1), LEVELS.length);
 let soundOn = read(SOUND_KEY) !== 'off';
+let musicOn = read(MUSIC_KEY) !== 'off';
 
 export const progress = {
   isUnlocked: (levelNumber: number) => levelNumber <= unlocked,
@@ -37,6 +39,13 @@ export const progress = {
   reset() {
     unlocked = 1;
     write(UNLOCKED_KEY, '1');
+  },
+  get musicOn() {
+    return musicOn;
+  },
+  set musicOn(value: boolean) {
+    musicOn = value;
+    write(MUSIC_KEY, value ? 'on' : 'off');
   },
   get soundOn() {
     return soundOn;
