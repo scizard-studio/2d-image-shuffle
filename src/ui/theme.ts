@@ -8,6 +8,8 @@ export const COLORS = {
   overlay: 0x000000,
   barTrack: 0x3a2a5e,
   seam: 0x1a1030,
+  warning: '#ff7b7b',
+  failTint: 0x8a8a9a,
 };
 
 export const FONT = 'sans-serif';

@@ -7,9 +7,13 @@ import { FULL_IMAGE_FRAME, useLevelImages } from '../ui/levelImages';
 import { COLORS, FONT } from '../ui/theme';
 import { createButton, createTitle } from '../ui/widgets';
 
-const HEADER_HEIGHT = 160;
+const HEADER_HEIGHT = 190;
 const FOOTER_HEIGHT = 170;
 const SNAP_DURATION = 180;
+const TIME_WARNING_SECONDS = 10;
+const MOVES_WARNING = 5;
+
+type Outcome = 'playing' | 'won' | 'outOfTime' | 'outOfMoves';
 
 interface Drag {
   pointerId: number;
@@ -33,6 +37,11 @@ export class GameScene extends Phaser.Scene {
   private busy = false;
   private ready = false;
   private hud: Phaser.GameObjects.GameObject[] = [];
+  private statsText: Phaser.GameObjects.Text | null = null;
+  private outcome: Outcome = 'playing';
+  private timerStarted = false;
+  private timeLeftMs = 0;
+  private movesLeft = 0;
 
   constructor() {
     super('Game');
@@ -45,6 +54,11 @@ export class GameScene extends Phaser.Scene {
     this.busy = false;
     this.ready = false;
     this.hud = [];
+    this.statsText = null;
+    this.outcome = 'playing';
+    this.timerStarted = false;
+    this.timeLeftMs = (this.level.timeLimit ?? 0) * 1000;
+    this.movesLeft = this.level.moveLimit ?? 0;
 
     useLevelImages(this, [this.level], () => {
       this.buildBoard();
@@ -59,6 +73,17 @@ export class GameScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
       this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this),
     );
+  }
+
+  update(_: number, delta: number) {
+    if (!this.timerStarted || this.outcome !== 'playing' || !this.level.timeLimit) return;
+    const secondsBefore = Math.ceil(this.timeLeftMs / 1000);
+    this.timeLeftMs = Math.max(0, this.timeLeftMs - delta);
+    const seconds = Math.ceil(this.timeLeftMs / 1000);
+    if (seconds === secondsBefore) return;
+    this.updateStats();
+    if (seconds === 0) this.fail('outOfTime');
+    else if (seconds <= TIME_WARNING_SECONDS) sfx.tick();
   }
 
   private buildBoard() {
@@ -115,12 +140,21 @@ export class GameScene extends Phaser.Scene {
     const backToLevels = () => this.scene.start('Levels', { chapter: this.level.chapter });
 
     this.hud = [
-      createTitle(this, 80, `Level ${this.level.number}`, 52),
-      createButton(this, 70, 80, '<', backToLevels, 88, 88).button,
+      createTitle(this, 70, `Level ${this.level.number}`, 52),
+      createButton(this, 70, 70, '<', backToLevels, 88, 88).button,
     ];
+    this.statsText = this.add
+      .text(width / 2, 140, '', { fontFamily: FONT, fontSize: 34, fontStyle: 'bold' })
+      .setOrigin(0.5);
+    this.hud.push(this.statsText);
+    this.updateStats();
 
-    if (this.puzzle.isSolved()) {
+    if (this.outcome === 'won') {
       this.hud.push(...this.createWinPanel(backToLevels));
+      return;
+    }
+    if (this.outcome !== 'playing') {
+      this.hud.push(...this.createFailPanel(backToLevels));
       return;
     }
 
@@ -129,6 +163,75 @@ export class GameScene extends Phaser.Scene {
     peek.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.setPeek(false));
     peek.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => this.setPeek(false));
     this.hud.push(peek.button);
+  }
+
+  private updateStats() {
+    if (!this.statsText) return;
+    const parts: string[] = [];
+    let warning = false;
+    if (this.level.timeLimit) {
+      const seconds = Math.ceil(this.timeLeftMs / 1000);
+      parts.push(`⏱ ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`);
+      warning ||= seconds <= TIME_WARNING_SECONDS;
+    }
+    if (this.level.moveLimit) {
+      parts.push(`Moves left: ${this.movesLeft}`);
+      warning ||= this.movesLeft <= MOVES_WARNING;
+    }
+    this.statsText
+      .setText(parts.join('     '))
+      .setColor(warning && this.outcome === 'playing' ? COLORS.warning : COLORS.text);
+  }
+
+  private createFailPanel(backToLevels: () => void) {
+    const { width, height } = this.scale;
+    const message = this.outcome === 'outOfTime' ? 'Out of time!' : 'Out of moves!';
+    const y = height - FOOTER_HEIGHT / 2;
+    return [
+      this.add
+        .text(width / 2, height - FOOTER_HEIGHT - 10, message, {
+          fontFamily: FONT,
+          fontSize: 56,
+          color: COLORS.title,
+          fontStyle: 'bold',
+          stroke: '#000000',
+          strokeThickness: 8,
+        })
+        .setOrigin(0.5, 1),
+      createButton(this, width / 2 - 160, y, 'Levels', backToLevels, 280, 88).button,
+      createButton(
+        this,
+        width / 2 + 160,
+        y,
+        'Try Again',
+        () => this.scene.restart({ level: this.level.number }),
+        280,
+        88,
+      ).button,
+    ];
+  }
+
+  private fail(outcome: 'outOfTime' | 'outOfMoves') {
+    this.outcome = outcome;
+    this.setPeek(false);
+    this.pieces.forEach((p) => p.disableInteractive());
+    if (this.drag) {
+      const { group } = this.drag;
+      this.drag = null;
+      this.animateToCells(group, false);
+    }
+    this.seams.clear();
+    sfx.fail();
+    this.pieces.forEach((p) => p.setTint(COLORS.failTint));
+    this.tweens.add({
+      targets: this.boardFrame,
+      x: this.boardFrame.x + 16,
+      duration: 50,
+      yoyo: true,
+      repeat: 3,
+      ease: Phaser.Math.Easing.Sine.InOut,
+    });
+    this.buildHud();
   }
 
   private createWinPanel(backToLevels: () => void) {
@@ -167,14 +270,20 @@ export class GameScene extends Phaser.Scene {
   }
 
   private setPeek(visible: boolean) {
-    if ((this.busy && visible) || this.peekImage.visible === visible) return;
+    if (
+      (visible && (this.busy || this.outcome !== 'playing')) ||
+      this.peekImage.visible === visible
+    ) {
+      return;
+    }
     (visible ? sfx.peekOpen : sfx.peekClose)();
     this.peekImage.setVisible(visible);
     this.board.bringToTop(this.peekImage);
   }
 
   private startDrag(piece: number, pointer: Phaser.Input.Pointer) {
-    if (this.drag || this.busy || this.peekImage.visible) return;
+    if (this.drag || this.busy || this.peekImage.visible || this.outcome !== 'playing') return;
+    this.timerStarted = true;
     const group = this.puzzle.groupOf(piece);
     group.forEach((p) => this.board.bringToTop(this.pieces[p]));
     this.seams.clear();
@@ -215,6 +324,10 @@ export class GameScene extends Phaser.Scene {
       return;
     }
     sfx.drop();
+    if (this.level.moveLimit) {
+      this.movesLeft--;
+      this.updateStats();
+    }
     this.animateToCells(moved, this.puzzle.linkCount() > linksBefore);
   }
 
@@ -228,14 +341,17 @@ export class GameScene extends Phaser.Scene {
       ease: Phaser.Math.Easing.Cubic.Out,
       onComplete: () => {
         this.busy = false;
+        if (this.outcome !== 'playing') return;
         this.drawSeams();
         if (this.puzzle.isSolved()) this.onSolved();
+        else if (this.level.moveLimit && this.movesLeft === 0) this.fail('outOfMoves');
         else if (joined) sfx.join(this.puzzle.linkCount() / this.puzzle.maxLinks);
       },
     });
   }
 
   private onSolved() {
+    this.outcome = 'won';
     sfx.win();
     if (progress.completeLevel(this.level.number)) this.time.delayedCall(900, sfx.unlock);
     this.pieces.forEach((p) => p.disableInteractive());

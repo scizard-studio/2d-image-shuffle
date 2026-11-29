@@ -76,5 +76,26 @@ export const sfx = {
         volume: 0.05,
       })),
     ),
+  tick: () => play({ frequency: 1400, duration: 0.04, volume: 0.08, wave: 'square' }),
+  fail: () =>
+    play(
+      { frequency: 392, endFrequency: 370, duration: 0.25, volume: 0.16, wave: 'triangle' },
+      {
+        frequency: 330,
+        endFrequency: 311,
+        duration: 0.25,
+        delay: 0.22,
+        volume: 0.16,
+        wave: 'triangle',
+      },
+      {
+        frequency: 262,
+        endFrequency: 196,
+        duration: 0.6,
+        delay: 0.44,
+        volume: 0.16,
+        wave: 'triangle',
+      },
+    ),
   unlock: () => play(...chime(783.99, 0, 0.14), ...chime(1174.66, 0.12, 0.14)),
 };
