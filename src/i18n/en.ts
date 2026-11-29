@@ -1,0 +1,115 @@
+/** Every player-facing text. Other languages copy these keys; `{name}` marks a value filled in at runtime. */
+export const en = {
+  'app.name': 'SnapShuffle',
+  'app.tagline': 'Swap tiles. Lock memories.',
+  'app.loading': 'Loading…',
+
+  'world.animals': 'Animals',
+  'world.places': 'Famous Places',
+  'world.food': 'Food',
+  'world.nature': 'Nature',
+  'world.cities': 'Cities',
+
+  'tier.easy': 'EASY',
+  'tier.medium': 'MEDIUM',
+  'tier.hard': 'HARD',
+  'tier.superHard': 'SUPER HARD',
+
+  'challenge.moves': 'Move Limit',
+  'challenge.time': 'Time Limit',
+  'challenge.streak': 'Streak Timer',
+  'challenge.movesValue': '{count} moves',
+  'challenge.timeValue': '{time}',
+  'challenge.streakValue': '{seconds}s per tile',
+
+  'home.currentWorld': 'Current World',
+  'home.play': 'Play · Level {level}',
+  'home.allDone': 'All levels complete!',
+  'home.watchAdCoins': 'Watch ad · +{coins} coins',
+  'home.adsDone': 'More ads tomorrow',
+  'home.dailySpin': 'Daily Spin',
+  'home.levels': 'Levels',
+  'home.settings': 'Settings',
+
+  'levels.progress': 'World {world} · {done} of {total} complete',
+  'levels.swipeHint': 'Swipe to switch worlds',
+  'levels.level': 'Level {level}',
+  'levels.play': 'Play',
+
+  'game.title': 'Level {level}',
+  'game.moves': 'Moves',
+  'game.peek': 'Peek',
+  'game.streak': 'Streak ×{count}!',
+  'game.notEnoughCoins': 'Not enough coins',
+
+  'pause.title': 'Paused',
+  'pause.resume': 'Resume',
+  'pause.restart': 'Restart',
+  'pause.quit': 'Quit',
+  'pause.lifeWarning': 'Restarting or quitting now costs 1 life.',
+
+  'win.title': 'Level Complete!',
+  'win.subtitle': '{world} · Level {level}',
+  'win.next': 'Next Level',
+  'win.levels': 'Levels',
+  'win.double': 'Watch ad · Double reward',
+  'win.finished': 'You finished every level!',
+
+  'fail.moves': 'Out of Moves!',
+  'fail.time': 'Out of Time!',
+  'fail.streak': 'Streak Broken!',
+  'fail.body': 'Keep your locked tiles and finish the photo.',
+  'fail.continueMoves': '+{count} Moves',
+  'fail.continueTime': '+{count} Seconds',
+  'fail.continueStreak': 'Refill Streak',
+  'fail.watchAd': 'Watch ad',
+  'fail.giveUp': 'Give up (−1',
+
+  'failed.title': 'Level Failed',
+  'failed.body': 'You lost a life. Ready for another try?',
+  'failed.retry': 'Try Again',
+  'failed.home': 'Home',
+
+  'lives.title': 'Out of Lives',
+  'lives.body': 'Next life in {time}',
+  'lives.watchAd': 'Watch ad · +1',
+  'lives.close': 'Close',
+  'lives.full': 'Full',
+
+  'wheel.title': 'Daily Spin',
+  'wheel.spin': 'Spin',
+  'wheel.spinAd': 'Watch ad · Spin again',
+  'wheel.comeBack': 'Come back tomorrow for a free spin',
+  'wheel.close': 'Close',
+  'wheel.wonCoins': 'You won {amount} coins!',
+  'wheel.wonLife': 'You won {amount} life!',
+  'wheel.wonUnlimited': 'Unlimited lives for {minutes} minutes!',
+  'wheel.unlimitedShort': '{minutes}m',
+
+  'world.unlockedTitle': 'New World Unlocked!',
+  'world.unlockedBody': '10 new photos to solve.',
+  'world.continue': 'Let’s Go',
+
+  'settings.title': 'Settings',
+  'settings.sound': 'Sound',
+  'settings.on': 'On',
+  'settings.off': 'Off',
+  'settings.reset': 'Reset Progress',
+  'settings.resetConfirm': 'Tap again to reset',
+  'settings.resetDone': 'Progress reset',
+  'settings.credits': 'Photo Credits',
+
+  'credits.title': 'Photo Credits',
+  'credits.none': 'Photo credits will appear here.',
+  'credits.entry': 'Level {level} · {author} on {source}',
+
+  'a11y.back': 'Back',
+  'a11y.pause': 'Pause',
+  'a11y.previousWorld': 'Previous world',
+  'a11y.nextWorld': 'Next world',
+
+  'ad.playing': 'Ad playing…',
+  'common.close': 'Close',
+};
+
+export type TextKey = keyof typeof en;

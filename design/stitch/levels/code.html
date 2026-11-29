@@ -1,0 +1,399 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SnapShuffle — Levels</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'amber-accent': '#F5A623',
+        'on-amber-accent': '#291800',
+        'world-animals': '#34D399',
+        'world-places': '#38BDF8',
+        'world-food': '#FB923C',
+        'world-nature': '#2DD4BF',
+        'world-cities': '#818CF8',
+        'heart-red': '#F43F5E',
+        'coin-gold': '#FBBF24',
+        'hard-red': '#EF4444',
+        'on-hard-red': '#1C1C1C',
+        'super-hard-purple': '#9333EA',
+        'on-super-hard-purple': '#FFFFFF',
+        'success': '#10B981',
+        'on-success': '#052E16',
+        'light-primary': '#835500',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F5A623',
+        'light-on-primary-container': '#291800',
+        'light-secondary': '#7A5828',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FECF94',
+        'light-on-secondary-container': '#452B00',
+        'light-tertiary': '#00658A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-surface': '#FAF8FF',
+        'light-surface-container-low': '#F2F3FF',
+        'light-surface-container': '#EAEDFD',
+        'light-surface-container-high': '#E5E7F7',
+        'light-on-surface': '#171B26',
+        'light-on-surface-variant': '#524534',
+        'light-outline': '#857462',
+        'light-outline-variant': '#D7C3AE',
+        'dark-primary': '#FFB955',
+        'dark-on-primary': '#291800',
+        'dark-primary-container': '#F5A623',
+        'dark-on-primary-container': '#291800',
+        'dark-secondary': '#ECBF85',
+        'dark-on-secondary': '#291800',
+        'dark-secondary-container': '#262A35',
+        'dark-on-secondary-container': '#DFE2F2',
+        'dark-tertiary': '#7CD0FF',
+        'dark-on-tertiary': '#00344A',
+        'dark-error': '#FF5449',
+        'dark-on-error': '#2A2A2A',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-surface': '#0F131E',
+        'dark-surface-dim': '#0A0E19',
+        'dark-surface-container-low': '#171B26',
+        'dark-surface-container': '#1B1F2B',
+        'dark-surface-container-high': '#262A35',
+        'dark-surface-container-highest': '#313441',
+        'dark-on-surface': '#EEF0FF',
+        'dark-on-surface-variant': '#A7ABBA',
+        'dark-outline': '#737784',
+        'dark-outline-variant': '#2C303C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Ubuntu"', 'sans-serif'],
+        'headline': ['"Ubuntu"', 'sans-serif'],
+        'title': ['"Ubuntu"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Ubuntu"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'tile-snap': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'tile-snap': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'tile-snap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@500;700&amp;family=Alata&amp;family=Spline+Sans+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface antialiased">
+  <div class="min-h-[884px] w-full flex flex-col px-page-margin pt-gutter-lg pb-gutter-xl gap-gutter-lg" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- SHARED HEADER -->
+    <header class="sticky top-0 z-20 flex items-center justify-between gap-gutter-sm py-gutter-sm bg-dark-surface/85 backdrop-blur-md">
+      <!-- Square Back Button -->
+      <!-- COMPONENT: button-icon -->
+      <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Back to Home" class="inline-flex items-center justify-center w-11 h-11 rounded bg-dark-surface-container/90 backdrop-blur-md border border-dark-outline-variant text-dark-on-surface hover:bg-dark-surface-container-high active:scale-95 transition-transform duration-state-change ease-state-change shrink-0">
+        <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+      </button>
+
+      <!-- Centered Title -->
+      <h1 class="font-headline text-title-lg text-dark-on-surface text-center truncate" data-design-text-token="title-lg">
+        Famous Places
+      </h1>
+
+      <!-- Resource Pills -->
+      <div class="flex items-center gap-gutter-xs shrink-0">
+        <!-- COMPONENT: chip-with-icon (Lives) -->
+        <div data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs h-9 px-gutter-md rounded-full bg-dark-surface-container/85 backdrop-blur-md border border-dark-outline-variant text-dark-on-surface">
+          <span class="material-symbols-outlined text-[18px] text-heart-red" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+          <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">5</span>
+        </div>
+
+        <!-- COMPONENT: chip-with-icon (Coins) -->
+        <div data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-gutter-xs h-9 px-gutter-md rounded-full bg-dark-surface-container/85 backdrop-blur-md border border-dark-outline-variant text-dark-on-surface">
+          <span class="material-symbols-outlined text-[18px] text-coin-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">monetization_on</span>
+          <span class="font-mono text-mono-md tabular-nums" data-design-text-token="mono-md">250</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Category Progress Strip + Swipe Arrows -->
+    <section aria-label="Worlds" class="flex items-center justify-between gap-gutter-sm px-gutter-sm py-gutter-sm rounded-lg bg-dark-surface-container/80 border border-dark-outline-variant">
+      <button type="button" aria-label="Previous world: Animals" class="w-9 h-9 rounded-full flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high">
+        <span class="material-symbols-outlined text-[20px]">chevron_left</span>
+      </button>
+
+      <div class="flex items-center gap-gutter-md">
+        <!-- World 1: Animals (Completed) -->
+        <div class="flex flex-col items-center gap-1 opacity-75">
+          <span class="w-8 h-8 rounded-full bg-world-animals/20 text-world-animals flex items-center justify-center">
+            <span class="material-symbols-outlined text-[16px]">pets</span>
+          </span>
+          <span class="w-1.5 h-1.5 rounded-full bg-world-animals"></span>
+        </div>
+
+        <!-- World 2: Food (Completed) -->
+        <div class="flex flex-col items-center gap-1 opacity-75">
+          <span class="w-8 h-8 rounded-full bg-world-food/20 text-world-food flex items-center justify-center">
+            <span class="material-symbols-outlined text-[16px]">restaurant</span>
+          </span>
+          <span class="w-1.5 h-1.5 rounded-full bg-world-food"></span>
+        </div>
+
+        <!-- World 3: Famous Places (Current Highlighted) -->
+        <div class="flex flex-col items-center gap-1">
+          <span class="w-9 h-9 rounded-full bg-world-places text-dark-surface flex items-center justify-center ring-2 ring-world-places/40 shadow-md">
+            <span class="material-symbols-outlined text-[18px]">photo_camera</span>
+          </span>
+          <span class="w-4 h-1.5 rounded-full bg-world-places"></span>
+        </div>
+
+        <!-- World 4: Nature -->
+        <div class="flex flex-col items-center gap-1 opacity-55">
+          <span class="w-8 h-8 rounded-full bg-dark-surface-container-high text-world-nature flex items-center justify-center">
+            <span class="material-symbols-outlined text-[16px]">landscape</span>
+          </span>
+          <span class="w-1.5 h-1.5 rounded-full bg-dark-outline-variant"></span>
+        </div>
+
+        <!-- World 5: Cities -->
+        <div class="flex flex-col items-center gap-1 opacity-55">
+          <span class="w-8 h-8 rounded-full bg-dark-surface-container-high text-world-cities flex items-center justify-center">
+            <span class="material-symbols-outlined text-[16px]">location_city</span>
+          </span>
+          <span class="w-1.5 h-1.5 rounded-full bg-dark-outline-variant"></span>
+        </div>
+      </div>
+
+      <button type="button" aria-label="Next world: Nature" class="w-9 h-9 rounded-full flex items-center justify-center text-dark-on-surface-variant hover:bg-dark-surface-container-high">
+        <span class="material-symbols-outlined text-[20px]">chevron_right</span>
+      </button>
+    </section>
+
+    <!-- 10 Level Tiles Grid (World 3: Levels 21–30) -->
+    <main class="flex-1 flex flex-col gap-gutter-md">
+      <div class="flex items-center justify-between">
+        <span class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">World 3 · 3 of 10 complete</span>
+        <span class="font-body text-body-sm text-dark-outline" data-design-text-token="body-sm">Swipe to switch worlds</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-gutter-md">
+
+        <!-- Level 21: Completed -->
+        <article class="relative p-gutter-sm rounded-lg bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-gutter-xs">
+          <div class="relative aspect-square rounded-md overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrAv6yFteAEPo87F_mhRLPxu28xzZPymACMtXXFtcwT0vAgRu3TvUr6ogSjuQzi2iJmJ4sImUrVpOXHkSGuzDdKcUYKeUTC87Lk6kDoiUBaZ7vphmxZ-6layXhiaPVNXkfoKEWujNUfWX3JnaxIO1O9Ulmf8NyEXjA3eaUJerIr17woS5jibkG24INsLUpKFoIKXiHMqQK-mqllqIBz8YQutk3rTikbC6KhB8OvdcC5hOmXeLRhMQosMAQo" alt="Level 21 Santorini" class="w-full h-full object-cover">
+            <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-success text-on-success flex items-center justify-center shadow">
+              <span class="material-symbols-outlined text-[16px]">check</span>
+            </span>
+          </div>
+          <div class="flex items-center justify-between px-1 pt-0.5">
+            <span class="font-title text-title-md text-dark-on-surface tabular-nums" data-design-text-token="title-md">Level 21</span>
+            <span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant" title="Move Limit">swap_horiz</span>
+          </div>
+        </article>
+
+        <!-- Level 22: Completed -->
+        <article class="relative p-gutter-sm rounded-lg bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-gutter-xs">
+          <div class="relative aspect-square rounded-md overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDJnfRUaT6p6aTRuyCt73MvbAbf1_l-jIBbFi4POL8kV77W9l7fgov9LYCbKOZK3Yqi3BbYE0we15Sy0vKkHhkPngtMw0sZq2bNiglAhltWx0Nc10hU1y-kB9FvZoKSbM4euGETTrBld9Yx5VQIiveDNZLlpeGAdK9H8ITRQFCYbmgyGaLwJP1KjBfagt-2XJgcS9Rong5K7n-0ARW2udToaAopd_Qkg72EzbXchkXrL9CmYhmFge5Xv18" alt="Level 22 Colosseum" class="w-full h-full object-cover">
+            <span class="absolute top-2 right-2 w-7 h-7 rounded-full bg-success text-on-success flex items-center justify-center shadow">
+              <span class="material-symbols-outlined text-[16px]">check</span>
+            </span>
+          </div>
+          <div class="flex items-center justify-between px-1 pt-0.5">
+            <span class="font-title text-title-md text-dark-on-surface tabular-nums" data-design-text-token="title-md">Level 22</span>
+            <span class="material-symbols-outlined text-[16px] text-dark-on-surface-variant" title="Time Limit">schedule</span>
+          </div>
+        </article>
+
+        <!-- Level 23: Current (Glowing Amber Ring, Play Badge, HARD tag) -->
+        <!-- COMPONENT: card-interactive-2 -->
+        <div role="button" tabindex="0" data-component-id="card-interactive-2" data-component-type="card" data-component-variant="interactive" class="relative p-gutter-sm rounded-lg bg-dark-surface-container-high border-2 border-amber-accent shadow-xl flex flex-col gap-gutter-xs">
+          <div class="relative aspect-square rounded-md overflow-hidden">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBoq_-si7aEF04Wf0qkeo1CO2451q609kOglivA-wFJIESZzh69ulIs9I4-NbUP74UrFiJk2zlpuwj7CjyerWJOu-rMZT8dN4EBWObR9R50J6MvjyqWMA7R8-kk79BMTlBBFGaPjKAcCzhgV10TpaMdnjYoUdvmJkHMYhFbFwLzFf-fMiiHp9KSvgIjuGf0vjtpC0KEIYYKPnOCrNnk3cBC8odUkX7nXS-d8JzBG1uX6Fot3FqnB_zkmfGop40-" alt="Level 23 Eiffel Tower" class="w-full h-full object-cover">
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-sm bg-hard-red text-on-hard-red font-label text-label-sm uppercase" data-design-text-token="label-sm">HARD</span>
+            <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-full bg-amber-accent text-on-amber-accent font-label text-label-sm shadow-md flex items-center gap-1" data-design-text-token="label-sm">
+              <span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;">play_arrow</span>
+              Play
+            </span>
+          </div>
+          <div class="flex items-center justify-between px-1 pt-0.5">
+            <span class="font-title text-title-md text-amber-accent tabular-nums" data-design-text-token="title-md">Level 23</span>
+            <span class="material-symbols-outlined text-[16px] text-amber-accent" title="Streak Timer">bolt</span>
+          </div>
+        </div>
+
+        <!-- Level 24: Locked -->
+        <article class="relative p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
+          <div class="relative aspect-square rounded-md overflow-hidden bg-dark-surface-dim">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBnifyOrPoItHnIANIu30iiDqwdFMylaEVZzm14EDGTi9KksRBqLIJm1Kowx_9udFD8G6Lp_V5KBZS1C0LYCtXwa2EcBbXvZISRPEC1AIB9G5B6fiMuHWsCUvPDa4mM6FG-pu2is1vwnjIkhXHYQ642c1K8xADnZdHpYzk_cwiHqhiAwAmSDHOtxRFYJxXGg5RXKzu5VbF5d8EqSIUzofS2XXc3Cau4780StXJ96qAd5Xwp-4AJZ4ma8A" alt="Level 24 locked" class="w-full h-full object-cover grayscale opacity-40">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span class="w-9 h-9 rounded-full bg-dark-surface-container/90 flex items-center justify-center text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[18px]">lock</span>
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-1 pt-0.5">
+            <span class="font-title text-title-md text-dark-on-surface-variant tabular-nums" data-design-text-token="title-md">Level 24</span>
+            <span class="material-symbols-outlined text-[16px] text-dark-outline" title="Move Limit">swap_horiz</span>
+          </div>
+        </article>
+
+        <!-- Level 25: Locked -->
+        <article class="relative p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
+          <div class="relative aspect-square rounded-md overflow-hidden bg-dark-surface-dim">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCUcTL6b0Csdy66ikMeIWtSuyjDeUUGsiO8-bRxXttYKvoxfAIwZSrNaTuSwsdPYPw5sEQeQZITWGfWpDpqiIsJulArxSFiKBr3GjJX7Ri2wp7yzXNzJYKdrmV2si0PvZXix7J-CB2QvSkWu5xWORqIQAHzNPgDPqudFeifWC59s9MK4N6CjQXp03QRNdio6Q5ATLAWqRy5f0ZeTJsPrqvgI_QEil0LjU-CzayJlzUcmVoQiAkpRaP4_tdIUYg" alt="Level 25 locked" class="w-full h-full object-cover grayscale opacity-40">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span class="w-9 h-9 rounded-full bg-dark-surface-container/90 flex items-center justify-center text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[18px]">lock</span>
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-1 pt-0.5">
+            <span class="font-title text-title-md text-dark-on-surface-variant tabular-nums" data-design-text-token="title-md">Level 25</span>
+            <span class="material-symbols-outlined text-[16px] text-dark-outline" title="Time Limit">schedule</span>
+          </div>
+        </article>
+
+        <!-- Level 26: Locked + HARD -->
+        <article class="relative p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
+          <div class="relative aspect-square rounded-md overflow-hidden bg-dark-surface-dim">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrBRH4EZ7Xona8m87PZynpq6DvcBpp0JdLFa7GTR1EN44Ex4rb0KCdgH3nbf2yLEqS2RTlAYpPJDhV2Ox1pstk4ab8TKup5VTscg56nvRxda3kfeAo7MiF4EwGoCt561gOassCSTEA-G8rQz1N09LK5oPBQkQxIvQS8NleXw8Fo7dDqHYUTSz8t_0LNByfeiX44Aw2zd_YmXesAwkT28a6Q3lJc7_fnIbM_WH8ECYjR97S8q24ufMn7ZWAs8cA" alt="Level 26 locked" class="w-full h-full object-cover grayscale opacity-40">
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-sm bg-hard-red text-on-hard-red font-label text-label-sm uppercase" data-design-text-token="label-sm">HARD</span>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span class="w-9 h-9 rounded-full bg-dark-surface-container/90 flex items-center justify-center text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[18px]">lock</span>
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-1 pt-0.5">
+            <span class="font-title text-title-md text-dark-on-surface-variant tabular-nums" data-design-text-token="title-md">Level 26</span>
+            <span class="material-symbols-outlined text-[16px] text-dark-outline" title="Streak Timer">bolt</span>
+          </div>
+        </article>
+
+        <!-- Level 27: Locked -->
+        <article class="relative p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
+          <div class="relative aspect-square rounded-md overflow-hidden bg-dark-surface-dim">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDxFUl4OUsYJcbzP-O3W7olvA50ubCkt0lZ823MBz1g6-UnvXLYaVTSGYw940H_6BaU5xLrH6CGvNPq5FfO3hZPVGYW8p31bqibrW-LJGywXj6OP17ObGfdt6wyqMlhDgmMCTBqwKNW18lVONKDoYcKNjcCVMN4eX2YnSBjQdntGM5_vXM0pQDv-7Dl7tm3ZVjQMJRFrAtUOicmhr1mLhcZZcxLjC3DPV5SXx3p2ky_CXu-8Uk" alt="Level 27 locked" class="w-full h-full object-cover grayscale opacity-40">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span class="w-9 h-9 rounded-full bg-dark-surface-container/90 flex items-center justify-center text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[18px]">lock</span>
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-1 pt-0.5">
+            <span class="font-title text-title-md text-dark-on-surface-variant tabular-nums" data-design-text-token="title-md">Level 27</span>
+            <span class="material-symbols-outlined text-[16px] text-dark-outline" title="Move Limit">swap_horiz</span>
+          </div>
+        </article>
+
+        <!-- Level 28: Locked -->
+        <article class="relative p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
+          <div class="relative aspect-square rounded-md overflow-hidden bg-dark-surface-dim">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDlF-oEDxbOb3f5NCrfePU9rKQP0NriJ8Ytc-7G5qCnn_JU-LHPg_K0yGUaCTPgnrFutrK7mx9Gbq6M0YR8sn7B9HYMuKXa6apj3pCxAUsnKrRYgFMUzOuuBhbaHDBFhW-xgsP1CJYE7rrwlb9hLBTOHdLYxdVLpDiglGs27sPsaxLTDvqjElgPCIotntE1tYhizFhYXXfILuP17D2yvGggv6Hk316GUEpaZTtyttq26TPPpTu70ZuVMIeSlQ" alt="Level 28 locked" class="w-full h-full object-cover grayscale opacity-40">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span class="w-9 h-9 rounded-full bg-dark-surface-container/90 flex items-center justify-center text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[18px]">lock</span>
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-1 pt-0.5">
+            <span class="font-title text-title-md text-dark-on-surface-variant tabular-nums" data-design-text-token="title-md">Level 28</span>
+            <span class="material-symbols-outlined text-[16px] text-dark-outline" title="Time Limit">schedule</span>
+          </div>
+        </article>
+
+        <!-- Level 29: Locked -->
+        <article class="relative p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
+          <div class="relative aspect-square rounded-md overflow-hidden bg-dark-surface-dim">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCFA1qqSj5VJCN_6WUyzIFGjEwRnfTn92k9GKvlMdQbEswKRUZqsMYJ1WsQn8QclqXMxK98xqg9u_UiKPi73-jjAQRzoOlifvp-wStX0OR0ZgecEIV9LGFTnag2VjCNEzABX60_Q8UMWy1C50kS4F1fMyyRLQeOtQ-cWJ0yhgfHEUX5mNcwwSnsCBzAcIU0yIPGXNNVE08VkE_vmbISixqgiHOPueJumvqDPQXALlQXGnaxzdQao7ud" alt="Level 29 locked" class="w-full h-full object-cover grayscale opacity-40">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span class="w-9 h-9 rounded-full bg-dark-surface-container/90 flex items-center justify-center text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[18px]">lock</span>
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-1 pt-0.5">
+            <span class="font-title text-title-md text-dark-on-surface-variant tabular-nums" data-design-text-token="title-md">Level 29</span>
+            <span class="material-symbols-outlined text-[16px] text-dark-outline" title="Move Limit">swap_horiz</span>
+          </div>
+        </article>
+
+        <!-- Level 30: Locked + SUPER HARD -->
+        <article class="relative p-gutter-sm rounded-lg bg-dark-surface-container-low border border-dark-outline-variant/60 flex flex-col gap-gutter-xs">
+          <div class="relative aspect-square rounded-md overflow-hidden bg-dark-surface-dim">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDHhFhDoHbAJt6PWGrV2ZZaWZcZ8D5gwddWLqH9juoS7LkjurQMbkBWZOvJfQX6j16KQFzK9Dmw23sL_ocJ1zHOCljML6PcLhz33K7wCDNnyDM9n_6nCEVb-lTtkMN4_xDINu8bni350AdHcwyNcaUqD2v8hclw9BN-Bb7-gzSuVzmxNHeoiuN1hLSAK7gkidTej893ykAOUCaBdXk-IFCtjl88clUwPB3dELbJ5VtUh-XvbhUv" alt="Level 30 locked" class="w-full h-full object-cover grayscale opacity-40">
+            <span class="absolute top-2 left-2 px-2 py-0.5 rounded-sm bg-super-hard-purple text-on-super-hard-purple font-label text-label-sm uppercase" data-design-text-token="label-sm">SUPER HARD</span>
+            <div class="absolute inset-0 flex items-center justify-center">
+              <span class="w-9 h-9 rounded-full bg-dark-surface-container/90 flex items-center justify-center text-dark-on-surface-variant">
+                <span class="material-symbols-outlined text-[18px]">lock</span>
+              </span>
+            </div>
+          </div>
+          <div class="flex items-center justify-between px-1 pt-0.5">
+            <span class="font-title text-title-md text-dark-on-surface-variant tabular-nums" data-design-text-token="title-md">Level 30</span>
+            <span class="material-symbols-outlined text-[16px] text-dark-outline" title="Streak Timer">bolt</span>
+          </div>
+        </article>
+
+      </div>
+    </main>
+
+  </div>
+
+
+</body></html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SnapShuffle — Style Guide</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'amber-accent': '#F5A623',
+        'on-amber-accent': '#291800',
+        'world-animals': '#34D399',
+        'world-places': '#38BDF8',
+        'world-food': '#FB923C',
+        'world-nature': '#2DD4BF',
+        'world-cities': '#818CF8',
+        'heart-red': '#F43F5E',
+        'coin-gold': '#FBBF24',
+        'hard-red': '#EF4444',
+        'on-hard-red': '#1C1C1C',
+        'super-hard-purple': '#9333EA',
+        'on-super-hard-purple': '#FFFFFF',
+        'success': '#10B981',
+        'on-success': '#052E16',
+        'light-primary': '#835500',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F5A623',
+        'light-on-primary-container': '#291800',
+        'light-secondary': '#7A5828',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FECF94',
+        'light-on-secondary-container': '#452B00',
+        'light-tertiary': '#00658A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-surface': '#FAF8FF',
+        'light-surface-container-low': '#F2F3FF',
+        'light-surface-container': '#EAEDFD',
+        'light-surface-container-high': '#E5E7F7',
+        'light-on-surface': '#171B26',
+        'light-on-surface-variant': '#524534',
+        'light-outline': '#857462',
+        'light-outline-variant': '#D7C3AE',
+        'dark-primary': '#FFB955',
+        'dark-on-primary': '#291800',
+        'dark-primary-container': '#F5A623',
+        'dark-on-primary-container': '#291800',
+        'dark-secondary': '#ECBF85',
+        'dark-on-secondary': '#291800',
+        'dark-secondary-container': '#262A35',
+        'dark-on-secondary-container': '#DFE2F2',
+        'dark-tertiary': '#7CD0FF',
+        'dark-on-tertiary': '#00344A',
+        'dark-error': '#FF5449',
+        'dark-on-error': '#2A2A2A',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-surface': '#0F131E',
+        'dark-surface-dim': '#0A0E19',
+        'dark-surface-container-low': '#171B26',
+        'dark-surface-container': '#1B1F2B',
+        'dark-surface-container-high': '#262A35',
+        'dark-surface-container-highest': '#313441',
+        'dark-on-surface': '#EEF0FF',
+        'dark-on-surface-variant': '#A7ABBA',
+        'dark-outline': '#737784',
+        'dark-outline-variant': '#2C303C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Ubuntu"', 'sans-serif'],
+        'headline': ['"Ubuntu"', 'sans-serif'],
+        'title': ['"Ubuntu"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Ubuntu"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'tile-snap': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'tile-snap': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'tile-snap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@500;700&amp;family=Alata&amp;family=Spline+Sans+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface p-gutter-lg">
+  <div class="w-full rounded-xl bg-dark-surface-container border border-dark-outline-variant p-gutter-xl flex flex-col gap-gutter-xl shadow-2xl">
+
+    <header class="flex items-center justify-between border-b border-dark-outline-variant pb-gutter-md">
+      <div>
+        <h1 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">SnapShuffle Style Guide</h1>
+        <p class="font-body text-body-sm text-dark-on-surface-variant" data-design-text-token="body-sm">Palette, Typography &amp; Core Components</p>
+      </div>
+      <span class="px-gutter-sm py-1 rounded-sm bg-amber-accent text-on-amber-accent font-label text-label-sm" data-design-text-token="label-sm">9:16 DARK</span>
+    </header>
+
+    <!-- Color Palette -->
+    <section class="flex flex-col gap-gutter-md">
+      <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Colour Palette</h2>
+      <div class="grid grid-cols-4 gap-gutter-sm">
+        <div class="flex flex-col gap-1">
+          <div class="h-10 rounded bg-dark-surface border border-dark-outline-variant"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Surface</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <div class="h-10 rounded bg-dark-surface-container-high border border-dark-outline-variant"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Card</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <div class="h-10 rounded bg-amber-accent"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Amber</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <div class="h-10 rounded bg-hard-red"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Hard</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <div class="h-10 rounded bg-world-animals"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Animals</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <div class="h-10 rounded bg-world-places"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Places</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <div class="h-10 rounded bg-world-food"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Food</span>
+        </div>
+        <div class="flex flex-col gap-1">
+          <div class="h-10 rounded bg-super-hard-purple"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Super</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Typography -->
+    <section class="flex flex-col gap-gutter-sm">
+      <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Typography</h2>
+      <div class="p-gutter-md rounded-md bg-dark-surface-container-low border border-dark-outline-variant flex flex-col gap-gutter-xs">
+        <span class="font-display text-headline-lg text-dark-on-surface">Ubuntu Display · 700</span>
+        <span class="font-body text-body-md text-dark-on-surface-variant">Alata Body · Calm editorial copy</span>
+        <span class="font-mono text-mono-md text-amber-accent tabular-nums">Spline Sans Mono · 0:42 · 250</span>
+      </div>
+    </section>
+
+    <!-- Core Components -->
+    <section class="flex flex-col gap-gutter-md">
+      <h2 class="font-title text-title-md text-dark-on-surface" data-design-text-token="title-md">Components</h2>
+      <div class="flex flex-wrap items-center gap-gutter-sm">
+        <button type="button" class="px-gutter-lg py-gutter-sm rounded-full bg-amber-accent text-on-amber-accent font-label text-label-lg">Primary CTA</button>
+        <span class="inline-flex items-center gap-1 h-9 px-gutter-md rounded-full bg-dark-surface-container-high border border-dark-outline-variant font-mono text-mono-md tabular-nums">
+          <span class="material-symbols-outlined text-[16px] text-heart-red" style="font-variation-settings: &#39;FILL&#39; 1;">favorite</span>
+          5
+        </span>
+        <span class="inline-flex items-center gap-1 h-9 px-gutter-md rounded-full bg-dark-surface-container-high border border-dark-outline-variant font-mono text-mono-md tabular-nums">
+          <span class="material-symbols-outlined text-[16px] text-coin-gold" style="font-variation-settings: &#39;FILL&#39; 1;">monetization_on</span>
+          250
+        </span>
+        <span class="px-2 py-0.5 rounded-sm bg-hard-red text-on-hard-red font-label text-label-sm">HARD</span>
+        <span class="px-2 py-0.5 rounded-sm bg-super-hard-purple text-on-super-hard-purple font-label text-label-sm">SUPER HARD</span>
+      </div>
+    </section>
+
+  </div>
+
+
+</body></html>

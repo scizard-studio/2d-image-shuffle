@@ -26,6 +26,27 @@ export class SwapPuzzle {
     return this.cellOfPiece.every((cell, piece) => cell === piece);
   }
 
+  isInPlace(piece: number) {
+    return this.cellOfPiece[piece] === piece;
+  }
+
+  correctCount() {
+    return this.cellOfPiece.filter((cell, piece) => cell === piece).length;
+  }
+
+  /** Fewest single-tile swaps that solve the current shuffle: tiles minus permutation cycles. */
+  minSwaps() {
+    const visited = new Set<number>();
+    let cycles = 0;
+    for (let start = 0; start < this.cellOfPiece.length; start++) {
+      if (visited.has(start)) continue;
+      cycles++;
+      for (let piece = start; !visited.has(piece); piece = this.cellOfPiece[piece])
+        visited.add(piece);
+    }
+    return this.cellOfPiece.length - cycles;
+  }
+
   isLinked(piece: number, dx: number, dy: number) {
     const col = this.cellOfPiece[piece] % this.size;
     const row = Math.floor(this.cellOfPiece[piece] / this.size);

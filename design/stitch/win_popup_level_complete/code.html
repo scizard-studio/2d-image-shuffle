@@ -1,0 +1,170 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SnapShuffle — Level Complete Popup</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'amber-accent': '#F5A623',
+        'on-amber-accent': '#291800',
+        'world-animals': '#34D399',
+        'world-places': '#38BDF8',
+        'world-food': '#FB923C',
+        'world-nature': '#2DD4BF',
+        'world-cities': '#818CF8',
+        'heart-red': '#F43F5E',
+        'coin-gold': '#FBBF24',
+        'hard-red': '#EF4444',
+        'on-hard-red': '#1C1C1C',
+        'super-hard-purple': '#9333EA',
+        'on-super-hard-purple': '#FFFFFF',
+        'success': '#10B981',
+        'on-success': '#052E16',
+        'light-primary': '#835500',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#F5A623',
+        'light-on-primary-container': '#291800',
+        'light-secondary': '#7A5828',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FECF94',
+        'light-on-secondary-container': '#452B00',
+        'light-tertiary': '#00658A',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-surface': '#FAF8FF',
+        'light-surface-container-low': '#F2F3FF',
+        'light-surface-container': '#EAEDFD',
+        'light-surface-container-high': '#E5E7F7',
+        'light-on-surface': '#171B26',
+        'light-on-surface-variant': '#524534',
+        'light-outline': '#857462',
+        'light-outline-variant': '#D7C3AE',
+        'dark-primary': '#FFB955',
+        'dark-on-primary': '#291800',
+        'dark-primary-container': '#F5A623',
+        'dark-on-primary-container': '#291800',
+        'dark-secondary': '#ECBF85',
+        'dark-on-secondary': '#291800',
+        'dark-secondary-container': '#262A35',
+        'dark-on-secondary-container': '#DFE2F2',
+        'dark-tertiary': '#7CD0FF',
+        'dark-on-tertiary': '#00344A',
+        'dark-error': '#FF5449',
+        'dark-on-error': '#2A2A2A',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-surface': '#0F131E',
+        'dark-surface-dim': '#0A0E19',
+        'dark-surface-container-low': '#171B26',
+        'dark-surface-container': '#1B1F2B',
+        'dark-surface-container-high': '#262A35',
+        'dark-surface-container-highest': '#313441',
+        'dark-on-surface': '#EEF0FF',
+        'dark-on-surface-variant': '#A7ABBA',
+        'dark-outline': '#737784',
+        'dark-outline-variant': '#2C303C',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Ubuntu"', 'sans-serif'],
+        'headline': ['"Ubuntu"', 'sans-serif'],
+        'title': ['"Ubuntu"', 'sans-serif'],
+        'body': ['"Alata"', 'sans-serif'],
+        'label': ['"Ubuntu"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'tile-snap': '140ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'tile-snap': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'tile-snap': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@500;700&amp;family=Alata&amp;family=Spline+Sans+Mono:wght@600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface p-gutter-lg flex items-center justify-center">
+  <!-- COMPONENT: modal-standard -->
+  <section data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" class="w-full max-w-[340px] rounded-xl bg-dark-surface-container/95 backdrop-blur-xl border border-dark-outline-variant p-gutter-xl text-dark-on-surface shadow-2xl flex flex-col items-center gap-gutter-lg text-center">
+    <div class="flex flex-col items-center gap-gutter-xs">
+      <span class="font-label text-label-sm uppercase text-world-places" data-design-text-token="label-sm">Famous Places · Level 23</span>
+      <h2 class="font-headline text-headline-md text-dark-on-surface" data-design-text-token="headline-md">Level Complete!</h2>
+    </div>
+
+    <!-- Photo shown whole -->
+    <div class="w-full aspect-square rounded-lg overflow-hidden ring-2 ring-success/70 shadow-xl">
+      <img src="https://lh3.googleusercontent.com/aida/ALJJyrBoq_-si7aEF04Wf0qkeo1CO2451q609kOglivA-wFJIESZzh69ulIs9I4-NbUP74UrFiJk2zlpuwj7CjyerWJOu-rMZT8dN4EBWObR9R50J6MvjyqWMA7R8-kk79BMTlBBFGaPjKAcCzhgV10TpaMdnjYoUdvmJkHMYhFbFwLzFf-fMiiHp9KSvgIjuGf0vjtpC0KEIYYKPnOCrNnk3cBC8odUkX7nXS-d8JzBG1uX6Fot3FqnB_zkmfGop40-" alt="Completed Eiffel Tower puzzle" class="w-full h-full object-cover">
+    </div>
+
+    <!-- Coin Reward Pill -->
+    <div class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded-full bg-dark-surface-container-high border border-dark-outline-variant">
+      <span class="material-symbols-outlined text-[20px] text-coin-gold" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">monetization_on</span>
+      <span class="font-mono text-title-md text-coin-gold tabular-nums" data-design-text-token="title-md">+20</span>
+    </div>
+
+    <footer class="w-full flex flex-col gap-gutter-sm">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full min-h-[50px] rounded-full bg-amber-accent text-on-amber-accent shadow-lg hover:brightness-105">
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Next Level</span>
+      </button>
+      <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="w-full min-h-[46px] rounded-full bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-highest">
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Levels</span>
+      </button>
+    </footer>
+  </section>
+
+
+</body></html>
