@@ -13,6 +13,9 @@ const SNAP_DURATION = 180;
 const TIME_WARNING_SECONDS = 10;
 const MOVES_WARNING = 5;
 const PAUSE_DEPTH = 10;
+const LIFT_SCALE = 1.06;
+const LIFT_DURATION = 100;
+const SHADOW_ALPHA = 0.45;
 
 type Outcome = 'playing' | 'won' | 'outOfTime' | 'outOfMoves';
 
@@ -31,6 +34,8 @@ export class GameScene extends Phaser.Scene {
   private board!: Phaser.GameObjects.Container;
   private pieces: Phaser.GameObjects.Image[] = [];
   private seams!: Phaser.GameObjects.Graphics;
+  private liftShadow!: Phaser.GameObjects.Graphics;
+  private baseScales: { x: number; y: number }[] = [];
   private peekImage!: Phaser.GameObjects.Image;
   private pieceWidth = 0;
   private pieceHeight = 0;
@@ -52,6 +57,7 @@ export class GameScene extends Phaser.Scene {
   create(data: { level: number }) {
     this.level = LEVELS[data.level - 1];
     this.pieces = [];
+    this.baseScales = [];
     this.drag = null;
     this.busy = false;
     this.ready = false;
@@ -119,6 +125,7 @@ export class GameScene extends Phaser.Scene {
       );
       this.board.add(image);
       this.pieces.push(image);
+      this.baseScales.push({ x: image.scaleX, y: image.scaleY });
       this.moveToCell(piece);
     }
 
@@ -126,7 +133,8 @@ export class GameScene extends Phaser.Scene {
     this.peekImage = this.add
       .image(width / 2, height / 2, imageKey, FULL_IMAGE_FRAME)
       .setVisible(false);
-    this.board.add([this.seams, this.peekImage]);
+    this.liftShadow = this.add.graphics();
+    this.board.add([this.liftShadow, this.seams, this.peekImage]);
     this.drawSeams();
   }
 
@@ -331,9 +339,19 @@ export class GameScene extends Phaser.Scene {
     }
     this.timerStarted = true;
     const group = this.puzzle.groupOf(piece);
+    this.board.bringToTop(this.liftShadow);
     group.forEach((p) => this.board.bringToTop(this.pieces[p]));
     this.seams.clear();
     sfx.lift();
+    this.tweens.add({
+      targets: group.map((p) => this.pieces[p]),
+      scaleX: (_: unknown, __: string, ___: unknown, i: number) =>
+        this.baseScales[group[i]].x * LIFT_SCALE,
+      scaleY: (_: unknown, __: string, ___: unknown, i: number) =>
+        this.baseScales[group[i]].y * LIFT_SCALE,
+      duration: LIFT_DURATION,
+      ease: Phaser.Math.Easing.Cubic.Out,
+    });
     this.drag = {
       pointerId: pointer.id,
       group,
@@ -341,6 +359,20 @@ export class GameScene extends Phaser.Scene {
       startY: pointer.y,
       startPositions: group.map((p) => ({ x: this.pieces[p].x, y: this.pieces[p].y })),
     };
+    this.drawLiftShadow();
+  }
+
+  private drawLiftShadow() {
+    this.liftShadow.clear();
+    if (!this.drag) return;
+    const offset = this.pieceWidth * 0.08;
+    const width = this.pieceWidth * LIFT_SCALE;
+    const height = this.pieceHeight * LIFT_SCALE;
+    this.liftShadow.fillStyle(COLORS.overlay, SHADOW_ALPHA);
+    for (const p of this.drag.group) {
+      const { x, y } = this.pieces[p];
+      this.liftShadow.fillRect(x - width / 2 + offset, y - height / 2 + offset, width, height);
+    }
   }
 
   private onPointerMove(pointer: Phaser.Input.Pointer) {
@@ -351,6 +383,7 @@ export class GameScene extends Phaser.Scene {
     group.forEach((p, i) =>
       this.pieces[p].setPosition(startPositions[i].x + dx, startPositions[i].y + dy),
     );
+    this.drawLiftShadow();
   }
 
   private onPointerUp(pointer: Phaser.Input.Pointer) {
@@ -379,8 +412,13 @@ export class GameScene extends Phaser.Scene {
 
   private animateToCells(pieces: number[], joined: boolean) {
     this.busy = true;
+    this.liftShadow.clear();
+    const targets = pieces.map((p) => this.pieces[p]);
+    this.tweens.killTweensOf(targets);
     this.tweens.add({
-      targets: pieces.map((p) => this.pieces[p]),
+      targets,
+      scaleX: (_: unknown, __: string, ___: unknown, i: number) => this.baseScales[pieces[i]].x,
+      scaleY: (_: unknown, __: string, ___: unknown, i: number) => this.baseScales[pieces[i]].y,
       x: (_: unknown, __: string, ___: unknown, i: number) => this.cellCenter(pieces[i]).x,
       y: (_: unknown, __: string, ___: unknown, i: number) => this.cellCenter(pieces[i]).y,
       duration: SNAP_DURATION,
