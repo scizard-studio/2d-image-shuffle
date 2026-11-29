@@ -5,13 +5,6 @@ const DIRECTIONS = [
   [1, 0],
 ] as const;
 
-export interface MovePlan {
-  group: number[];
-  groupCells: number[];
-  displaced: number[];
-  displacedCells: number[];
-}
-
 export class SwapPuzzle {
   readonly cellOfPiece: number[];
   private readonly pieceAtCell: number[];
@@ -73,11 +66,8 @@ export class SwapPuzzle {
     return group;
   }
 
-  /**
-   * Plans moving the group so its first piece lands on targetCell; displaced pieces fill the
-   * vacated cells. Returns null when the move is impossible or changes nothing.
-   */
-  planMove(group: number[], targetCell: number): MovePlan | null {
+  /** Moves the group so its first piece lands on targetCell; displaced pieces fill the vacated cells. */
+  moveGroup(group: number[], targetCell: number): number[] | null {
     const origin = this.cellOfPiece[group[0]];
     const dx = (targetCell % this.size) - (origin % this.size);
     const dy = Math.floor(targetCell / this.size) - Math.floor(origin / this.size);
@@ -94,18 +84,10 @@ export class SwapPuzzle {
 
     const vacated = fromCells.filter((c) => !toCells.includes(c));
     const entered = toCells.filter((c) => !fromCells.includes(c));
-    return {
-      group,
-      groupCells: toCells,
-      displaced: entered.map((c) => this.pieceAtCell[c]),
-      displacedCells: vacated,
-    };
-  }
+    const displaced = entered.map((c) => this.pieceAtCell[c]);
 
-  /** Applies a plan and returns every piece that moved. */
-  applyMove({ group, groupCells, displaced, displacedCells }: MovePlan) {
-    group.forEach((p, i) => this.place(p, groupCells[i]));
-    displaced.forEach((p, i) => this.place(p, displacedCells[i]));
+    group.forEach((p, i) => this.place(p, toCells[i]));
+    displaced.forEach((p, i) => this.place(p, vacated[i]));
     return [...group, ...displaced];
   }
 
