@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { LEVELS, type Level } from '../levels';
 import { sfx } from '../audio/sfx';
 import { progress } from '../progress';
-import { SwapPuzzle } from '../puzzle/SwapPuzzle';
+import { SwapPuzzle, type MovePlan } from '../puzzle/SwapPuzzle';
 import { FULL_IMAGE_FRAME, useLevelImages } from '../ui/levelImages';
 import { COLORS, FONT } from '../ui/theme';
 import { createButton, createHeader, createTitle } from '../ui/widgets';
@@ -13,6 +13,8 @@ const SNAP_DURATION = 180;
 const TIME_WARNING_SECONDS = 10;
 const MOVES_WARNING = 5;
 const PAUSE_DEPTH = 10;
+const PREVIEW_COLOR = 0xffe9a8;
+const GHOST_ALPHA = 0.55;
 
 type Outcome = 'playing' | 'won' | 'outOfTime' | 'outOfMoves';
 
@@ -31,6 +33,9 @@ export class GameScene extends Phaser.Scene {
   private board!: Phaser.GameObjects.Container;
   private pieces: Phaser.GameObjects.Image[] = [];
   private seams!: Phaser.GameObjects.Graphics;
+  private landingPreview!: Phaser.GameObjects.Graphics;
+  private ghosts!: Phaser.GameObjects.Container;
+  private previewKey = '';
   private peekImage!: Phaser.GameObjects.Image;
   private pieceWidth = 0;
   private pieceHeight = 0;
@@ -52,6 +57,7 @@ export class GameScene extends Phaser.Scene {
   create(data: { level: number }) {
     this.level = LEVELS[data.level - 1];
     this.pieces = [];
+    this.previewKey = '';
     this.drag = null;
     this.busy = false;
     this.ready = false;
@@ -126,7 +132,9 @@ export class GameScene extends Phaser.Scene {
     this.peekImage = this.add
       .image(width / 2, height / 2, imageKey, FULL_IMAGE_FRAME)
       .setVisible(false);
-    this.board.add([this.seams, this.peekImage]);
+    this.landingPreview = this.add.graphics();
+    this.ghosts = this.add.container();
+    this.board.add([this.ghosts, this.landingPreview, this.seams, this.peekImage]);
     this.drawSeams();
   }
 
@@ -331,7 +339,9 @@ export class GameScene extends Phaser.Scene {
     }
     this.timerStarted = true;
     const group = this.puzzle.groupOf(piece);
+    this.board.bringToTop(this.ghosts);
     group.forEach((p) => this.board.bringToTop(this.pieces[p]));
+    this.board.bringToTop(this.landingPreview);
     this.seams.clear();
     sfx.lift();
     this.drag = {
@@ -351,6 +361,53 @@ export class GameScene extends Phaser.Scene {
     group.forEach((p, i) =>
       this.pieces[p].setPosition(startPositions[i].x + dx, startPositions[i].y + dy),
     );
+    this.drawLandingPreview(this.planDrop(group));
+  }
+
+  private planDrop(group: number[]) {
+    const anchor = this.pieces[group[0]];
+    const grid = this.level.grid;
+    const col = Phaser.Math.Clamp(Math.floor(anchor.x / this.pieceWidth), 0, grid - 1);
+    const row = Phaser.Math.Clamp(Math.floor(anchor.y / this.pieceHeight), 0, grid - 1);
+    return this.puzzle.planMove(group, row * grid + col);
+  }
+
+  /** Outlines where the dragged pieces will land and shows faded copies of the pieces they push aside. */
+  private drawLandingPreview(plan: MovePlan | null) {
+    const key = plan ? plan.groupCells.join() : '';
+    if (key === this.previewKey) return;
+    this.previewKey = key;
+    this.landingPreview.clear();
+    this.ghosts.removeAll(true);
+    if (!plan) return;
+
+    const grid = this.level.grid;
+    const thickness = Math.max(6, this.pieceWidth * 0.04);
+    const cellOrigin = (cell: number) => ({
+      x: (cell % grid) * this.pieceWidth,
+      y: Math.floor(cell / grid) * this.pieceHeight,
+    });
+
+    plan.displaced.forEach((piece, i) => {
+      const { x, y } = cellOrigin(plan.displacedCells[i]);
+      this.ghosts.add(
+        this.add
+          .image(x + this.pieceWidth / 2, y + this.pieceHeight / 2, this.level.imageKey, piece)
+          .setDisplaySize(this.pieceWidth, this.pieceHeight)
+          .setAlpha(GHOST_ALPHA),
+      );
+    });
+
+    this.landingPreview.lineStyle(thickness, PREVIEW_COLOR, 1);
+    plan.groupCells.forEach((cell) => {
+      const { x, y } = cellOrigin(cell);
+      this.landingPreview.strokeRect(
+        x + thickness / 2,
+        y + thickness / 2,
+        this.pieceWidth - thickness,
+        this.pieceHeight - thickness,
+      );
+    });
   }
 
   private onPointerUp(pointer: Phaser.Input.Pointer) {
@@ -358,17 +415,14 @@ export class GameScene extends Phaser.Scene {
     const { group } = this.drag;
     this.drag = null;
 
-    const anchor = this.pieces[group[0]];
-    const grid = this.level.grid;
-    const col = Phaser.Math.Clamp(Math.floor(anchor.x / this.pieceWidth), 0, grid - 1);
-    const row = Phaser.Math.Clamp(Math.floor(anchor.y / this.pieceHeight), 0, grid - 1);
-    const linksBefore = this.puzzle.linkCount();
-    const moved = this.puzzle.moveGroup(group, row * grid + col);
-    if (!moved) {
+    const plan = this.planDrop(group);
+    if (!plan) {
       sfx.bump();
       this.animateToCells(group, false);
       return;
     }
+    const linksBefore = this.puzzle.linkCount();
+    const moved = this.puzzle.applyMove(plan);
     sfx.drop();
     if (this.level.moveLimit) {
       this.movesLeft--;
@@ -379,6 +433,7 @@ export class GameScene extends Phaser.Scene {
 
   private animateToCells(pieces: number[], joined: boolean) {
     this.busy = true;
+    this.drawLandingPreview(null);
     this.tweens.add({
       targets: pieces.map((p) => this.pieces[p]),
       x: (_: unknown, __: string, ___: unknown, i: number) => this.cellCenter(pieces[i]).x,
