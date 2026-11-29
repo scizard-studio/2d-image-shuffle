@@ -1,5 +1,9 @@
 import Phaser from 'phaser';
-import { BootScene } from './scenes/BootScene';
+import { GameScene } from './scenes/GameScene';
+import { HomeScene } from './scenes/HomeScene';
+import { LevelsScene } from './scenes/LevelsScene';
+import { SettingsScene } from './scenes/SettingsScene';
+import { COLORS } from './ui/theme';
 
 const preventDefault = (event: Event) => event.preventDefault();
 document.addEventListener('contextmenu', preventDefault);
@@ -9,14 +13,15 @@ document.addEventListener('dblclick', preventDefault);
 new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
-  backgroundColor: '#1a1030',
+  backgroundColor: COLORS.background,
   scale: {
-    mode: Phaser.Scale.RESIZE,
-    width: '100%',
-    height: '100%',
+    mode: Phaser.Scale.EXPAND,
+    autoCenter: Phaser.Scale.CENTER_BOTH,
+    width: 720,
+    height: 1280,
   },
   input: {
     activePointers: 3,
   },
-  scene: [BootScene],
+  scene: [HomeScene, LevelsScene, SettingsScene, GameScene],
 });
