@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { LEVELS, type Level } from '../levels';
+import { sfx } from '../audio/sfx';
 import { progress } from '../progress';
 import { SwapPuzzle } from '../puzzle/SwapPuzzle';
 import { FULL_IMAGE_FRAME, useLevelImages } from '../ui/levelImages';
@@ -123,13 +124,7 @@ export class GameScene extends Phaser.Scene {
       return;
     }
 
-    const peek = createButton(
-      this,
-      width / 2,
-      height - FOOTER_HEIGHT / 2,
-      'Hold to Peek',
-      () => {},
-    );
+    const peek = createButton(this, width / 2, height - FOOTER_HEIGHT / 2, 'Hold to Peek', null);
     peek.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.setPeek(true));
     peek.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.setPeek(false));
     peek.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => this.setPeek(false));
@@ -172,7 +167,8 @@ export class GameScene extends Phaser.Scene {
   }
 
   private setPeek(visible: boolean) {
-    if (this.busy && visible) return;
+    if ((this.busy && visible) || this.peekImage.visible === visible) return;
+    (visible ? sfx.peekOpen : sfx.peekClose)();
     this.peekImage.setVisible(visible);
     this.board.bringToTop(this.peekImage);
   }
@@ -182,6 +178,7 @@ export class GameScene extends Phaser.Scene {
     const group = this.puzzle.groupOf(piece);
     group.forEach((p) => this.board.bringToTop(this.pieces[p]));
     this.seams.clear();
+    sfx.lift();
     this.drag = {
       pointerId: pointer.id,
       group,
@@ -210,11 +207,18 @@ export class GameScene extends Phaser.Scene {
     const grid = this.level.grid;
     const col = Phaser.Math.Clamp(Math.floor(anchor.x / this.pieceWidth), 0, grid - 1);
     const row = Phaser.Math.Clamp(Math.floor(anchor.y / this.pieceHeight), 0, grid - 1);
-    const moved = this.puzzle.moveGroup(group, row * grid + col) ?? group;
-    this.animateToCells(moved);
+    const linksBefore = this.puzzle.linkCount();
+    const moved = this.puzzle.moveGroup(group, row * grid + col);
+    if (!moved) {
+      sfx.bump();
+      this.animateToCells(group, false);
+      return;
+    }
+    sfx.drop();
+    this.animateToCells(moved, this.puzzle.linkCount() > linksBefore);
   }
 
-  private animateToCells(pieces: number[]) {
+  private animateToCells(pieces: number[], joined: boolean) {
     this.busy = true;
     this.tweens.add({
       targets: pieces.map((p) => this.pieces[p]),
@@ -226,12 +230,14 @@ export class GameScene extends Phaser.Scene {
         this.busy = false;
         this.drawSeams();
         if (this.puzzle.isSolved()) this.onSolved();
+        else if (joined) sfx.join(this.puzzle.linkCount() / this.puzzle.maxLinks);
       },
     });
   }
 
   private onSolved() {
-    progress.completeLevel(this.level.number);
+    sfx.win();
+    if (progress.completeLevel(this.level.number)) this.time.delayedCall(900, sfx.unlock);
     this.pieces.forEach((p) => p.disableInteractive());
     this.tweens.add({
       targets: this.board,

@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { CHAPTER_COUNT, levelsInChapter } from '../levels';
+import { sfx } from '../audio/sfx';
 import { progress } from '../progress';
 import { FULL_IMAGE_FRAME, useLevelImages } from '../ui/levelImages';
 import { COLORS, FONT } from '../ui/theme';
@@ -57,9 +58,10 @@ export class LevelsScene extends Phaser.Scene {
 
         if (progress.isUnlocked(level.number)) {
           thumb.setInteractive({ useHandCursor: true });
-          thumb.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () =>
-            this.scene.start('Game', { level: level.number }),
-          );
+          thumb.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+            sfx.click();
+            this.scene.start('Game', { level: level.number });
+          });
         } else {
           this.add.rectangle(x, y, thumbWidth, thumbHeight, COLORS.overlay, 0.65);
           this.add.text(x, y, '🔒', { fontSize: Math.round(thumbWidth * 0.3) }).setOrigin(0.5);

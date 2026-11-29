@@ -36,6 +36,18 @@ export class SwapPuzzle {
     return neighbour === solvedRow * this.size + solvedCol;
   }
 
+  linkCount() {
+    return this.cellOfPiece.reduce(
+      (sum, _, piece) =>
+        sum + Number(this.isLinked(piece, 1, 0)) + Number(this.isLinked(piece, 0, 1)),
+      0,
+    );
+  }
+
+  get maxLinks() {
+    return 2 * this.size * (this.size - 1);
+  }
+
   groupOf(piece: number) {
     const group = [piece];
     const visited = new Set(group);

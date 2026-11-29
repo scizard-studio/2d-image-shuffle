@@ -29,10 +29,10 @@ export const progress = {
   },
   completeLevel(levelNumber: number) {
     const next = Math.min(levelNumber + 1, LEVELS.length);
-    if (next > unlocked) {
-      unlocked = next;
-      write(UNLOCKED_KEY, String(unlocked));
-    }
+    if (next <= unlocked) return false;
+    unlocked = next;
+    write(UNLOCKED_KEY, String(unlocked));
+    return true;
   },
   reset() {
     unlocked = 1;

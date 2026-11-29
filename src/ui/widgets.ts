@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { sfx } from '../audio/sfx';
 import { COLORS, FONT } from './theme';
 
 export function createButton(
@@ -6,7 +7,7 @@ export function createButton(
   x: number,
   y: number,
   label: string,
-  onClick: () => void,
+  onClick: (() => void) | null,
   width = 420,
   height = 96,
 ) {
@@ -27,6 +28,8 @@ export function createButton(
   button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => button.setScale(1));
   button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
     button.setScale(1);
+    if (!onClick) return;
+    sfx.click();
     onClick();
   });
   return { button, text };
