@@ -5,7 +5,7 @@ import { progress } from '../progress';
 import { SwapPuzzle } from '../puzzle/SwapPuzzle';
 import { FULL_IMAGE_FRAME, useLevelImages } from '../ui/levelImages';
 import { COLORS, FONT } from '../ui/theme';
-import { createButton, createTitle } from '../ui/widgets';
+import { createButton, createHeader, createTitle } from '../ui/widgets';
 
 const HEADER_HEIGHT = 190;
 const FOOTER_HEIGHT = 170;
@@ -146,9 +146,11 @@ export class GameScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const backToLevels = () => this.scene.start('Levels', { chapter: this.level.chapter });
 
-    this.hud = [createTitle(this, 70, `Level ${this.level.number}`, 52)];
+    const pauseButton =
+      this.outcome === 'playing' ? { label: 'II', onClick: () => this.pause() } : undefined;
+    this.hud = createHeader(this, `Level ${this.level.number}`, pauseButton);
     this.statsText = this.add
-      .text(width / 2, 140, '', { fontFamily: FONT, fontSize: 34, fontStyle: 'bold' })
+      .text(width / 2, 150, '', { fontFamily: FONT, fontSize: 34, fontStyle: 'bold' })
       .setOrigin(0.5);
     this.hud.push(this.statsText);
     this.updateStats();
@@ -166,7 +168,7 @@ export class GameScene extends Phaser.Scene {
     peek.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.setPeek(true));
     peek.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.setPeek(false));
     peek.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => this.setPeek(false));
-    this.hud.push(peek.button, createButton(this, 70, 70, 'II', () => this.pause(), 88, 88).button);
+    this.hud.push(peek.button);
     if (this.paused) this.hud.push(...this.createPausePanel(backToLevels));
   }
 

@@ -3,7 +3,7 @@ import { CHAPTER_COUNT, levelsInChapter } from '../levels';
 import { sfx } from '../audio/sfx';
 import { progress } from '../progress';
 import { COLORS, FONT } from '../ui/theme';
-import { createButton, createTitle, restartOnResize } from '../ui/widgets';
+import { createButton, createHeader, restartOnResize } from '../ui/widgets';
 
 const COLUMNS = 3;
 const ROWS = 4;
@@ -20,12 +20,13 @@ export class LevelsScene extends Phaser.Scene {
     const levels = levelsInChapter(chapter);
     const { width, height } = this.scale;
 
-    createTitle(this, 80, `Chapter ${chapter}`, 56);
     const showChapter = (target: number) => this.scene.restart({ chapter: target });
-    if (chapter > 1) createButton(this, 70, 80, '<', () => showChapter(chapter - 1), 88, 88);
-    if (chapter < CHAPTER_COUNT) {
-      createButton(this, width - 70, 80, '>', () => showChapter(chapter + 1), 88, 88);
-    }
+    createHeader(
+      this,
+      `Chapter ${chapter}`,
+      chapter > 1 ? { label: '<', onClick: () => showChapter(chapter - 1) } : undefined,
+      chapter < CHAPTER_COUNT ? { label: '>', onClick: () => showChapter(chapter + 1) } : undefined,
+    );
     createButton(this, width / 2, height - 80, 'Home', () => this.scene.start('Home'), 300, 88);
 
     const top = 150;
