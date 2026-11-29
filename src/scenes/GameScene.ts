@@ -22,6 +22,7 @@ interface Drag {
 export class GameScene extends Phaser.Scene {
   private level!: Level;
   private puzzle!: SwapPuzzle;
+  private boardFrame!: Phaser.GameObjects.Container;
   private board!: Phaser.GameObjects.Container;
   private pieces: Phaser.GameObjects.Image[] = [];
   private seams!: Phaser.GameObjects.Graphics;
@@ -30,6 +31,7 @@ export class GameScene extends Phaser.Scene {
   private pieceHeight = 0;
   private drag: Drag | null = null;
   private busy = false;
+  private ready = false;
   private hud: Phaser.GameObjects.GameObject[] = [];
 
   constructor() {
@@ -41,10 +43,12 @@ export class GameScene extends Phaser.Scene {
     this.pieces = [];
     this.drag = null;
     this.busy = false;
+    this.ready = false;
     this.hud = [];
 
     useLevelImages(this, [this.level], () => {
       this.buildBoard();
+      this.ready = true;
       this.layout();
     });
 
@@ -64,7 +68,8 @@ export class GameScene extends Phaser.Scene {
     this.pieceWidth = width / grid;
     this.pieceHeight = height / grid;
     this.puzzle = new SwapPuzzle(grid);
-    this.board = this.add.container();
+    this.board = this.add.container(-width / 2, -height / 2);
+    this.boardFrame = this.add.container(0, 0, [this.board]);
 
     for (let piece = 0; piece < grid * grid; piece++) {
       const x0 = Math.round((piece % grid) * this.pieceWidth);
@@ -94,18 +99,13 @@ export class GameScene extends Phaser.Scene {
   }
 
   private layout() {
-    if (!this.board) return;
+    if (!this.ready) return;
     const { width, height } = this.scale;
     const boardWidth = this.pieceWidth * this.level.grid;
     const boardHeight = this.pieceHeight * this.level.grid;
     const availableHeight = height - HEADER_HEIGHT - FOOTER_HEIGHT;
     const scale = Math.min((width - 40) / boardWidth, availableHeight / boardHeight);
-    this.board
-      .setScale(scale)
-      .setPosition(
-        (width - boardWidth * scale) / 2,
-        HEADER_HEIGHT + (availableHeight - boardHeight * scale) / 2,
-      );
+    this.boardFrame.setScale(scale).setPosition(width / 2, HEADER_HEIGHT + availableHeight / 2);
     this.buildHud();
   }
 
@@ -190,8 +190,8 @@ export class GameScene extends Phaser.Scene {
 
   private onPointerMove(pointer: Phaser.Input.Pointer) {
     if (!this.drag || pointer.id !== this.drag.pointerId) return;
-    const dx = (pointer.x - this.drag.startX) / this.board.scale;
-    const dy = (pointer.y - this.drag.startY) / this.board.scale;
+    const dx = (pointer.x - this.drag.startX) / this.boardFrame.scale;
+    const dy = (pointer.y - this.drag.startY) / this.boardFrame.scale;
     const { group, startPositions } = this.drag;
     group.forEach((p, i) =>
       this.pieces[p].setPosition(startPositions[i].x + dx, startPositions[i].y + dy),
@@ -239,12 +239,13 @@ export class GameScene extends Phaser.Scene {
     sfx.win();
     if (progress.completeLevel(this.level.number)) this.time.delayedCall(900, sfx.unlock);
     this.pieces.forEach((p) => p.disableInteractive());
-    this.tweens.add({
-      targets: this.board,
-      scale: this.board.scale * 1.04,
-      yoyo: true,
-      duration: 220,
-      ease: Phaser.Math.Easing.Sine.InOut,
+    const scale = this.boardFrame.scale;
+    this.tweens.chain({
+      targets: this.boardFrame,
+      tweens: [
+        { scale: scale * 1.08, duration: 120, ease: Phaser.Math.Easing.Cubic.Out },
+        { scale, duration: 420, ease: Phaser.Math.Easing.Back.Out },
+      ],
     });
     this.buildHud();
   }
