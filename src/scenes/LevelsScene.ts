@@ -9,6 +9,11 @@ const COLUMNS = 3;
 const ROWS = 4;
 const GAP = 20;
 const IMAGE_ASPECT = 1264 / 848;
+const FOOTER_Y_OFFSET = 80;
+const DOT_RADIUS = 10;
+const DOT_SPACING = 36;
+const SWIPE_DISTANCE = 80;
+const TAP_TOLERANCE = 20;
 
 export class LevelsScene extends Phaser.Scene {
   constructor() {
@@ -20,14 +25,11 @@ export class LevelsScene extends Phaser.Scene {
     const levels = levelsInChapter(chapter);
     const { width, height } = this.scale;
 
-    const showChapter = (target: number) => this.scene.restart({ chapter: target });
-    createHeader(
-      this,
-      `Chapter ${chapter}`,
-      chapter > 1 ? { label: '<', onClick: () => showChapter(chapter - 1) } : undefined,
-      chapter < CHAPTER_COUNT ? { label: '>', onClick: () => showChapter(chapter + 1) } : undefined,
-    );
-    createButton(this, width / 2, height - 80, 'Home', () => this.scene.start('Home'), 300, 88);
+    createHeader(this, `Chapter ${chapter}`, {
+      label: '<',
+      onClick: () => this.scene.start('Home'),
+    });
+    this.createChapterNavigation(chapter);
 
     const top = 150;
     const availableHeight = height - top - 150;
@@ -46,7 +48,8 @@ export class LevelsScene extends Phaser.Scene {
 
       if (progress.isUnlocked(level.number)) {
         thumb.setInteractive({ useHandCursor: true });
-        thumb.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => {
+        thumb.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, (pointer: Phaser.Input.Pointer) => {
+          if (dragDistance(pointer) > TAP_TOLERANCE) return;
           sfx.click();
           this.scene.start('Game', { level: level.number });
         });
@@ -69,4 +72,43 @@ export class LevelsScene extends Phaser.Scene {
 
     restartOnResize(this, () => ({ chapter }));
   }
+
+  private createChapterNavigation(chapter: number) {
+    const { width, height } = this.scale;
+    const y = height - FOOTER_Y_OFFSET;
+    const showChapter = (target: number) => {
+      if (target >= 1 && target <= CHAPTER_COUNT) this.scene.restart({ chapter: target });
+    };
+
+    const dotsLeft = width / 2 - ((CHAPTER_COUNT - 1) * DOT_SPACING) / 2;
+    for (let i = 1; i <= CHAPTER_COUNT; i++) {
+      this.add.circle(
+        dotsLeft + (i - 1) * DOT_SPACING,
+        y,
+        DOT_RADIUS,
+        i === chapter ? COLORS.button : COLORS.barTrack,
+      );
+    }
+
+    const arrowOffset = (CHAPTER_COUNT * DOT_SPACING) / 2 + 80;
+    if (chapter > 1) {
+      createButton(this, width / 2 - arrowOffset, y, '<', () => showChapter(chapter - 1), 88, 88);
+    }
+    if (chapter < CHAPTER_COUNT) {
+      createButton(this, width / 2 + arrowOffset, y, '>', () => showChapter(chapter + 1), 88, 88);
+    }
+
+    this.input.on(Phaser.Input.Events.POINTER_UP, (pointer: Phaser.Input.Pointer) => {
+      const dx = pointer.upX - pointer.downX;
+      const dy = pointer.upY - pointer.downY;
+      if (Math.abs(dx) < SWIPE_DISTANCE || Math.abs(dx) < Math.abs(dy)) return;
+      const target = chapter + (dx < 0 ? 1 : -1);
+      if (target < 1 || target > CHAPTER_COUNT) return;
+      sfx.click();
+      showChapter(target);
+    });
+  }
 }
+
+const dragDistance = (pointer: Phaser.Input.Pointer) =>
+  Phaser.Math.Distance.Between(pointer.downX, pointer.downY, pointer.upX, pointer.upY);
