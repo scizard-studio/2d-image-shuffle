@@ -12,6 +12,7 @@ const FOOTER_HEIGHT = 170;
 const SNAP_DURATION = 180;
 const TIME_WARNING_SECONDS = 10;
 const MOVES_WARNING = 5;
+const PAUSE_DEPTH = 10;
 
 type Outcome = 'playing' | 'won' | 'outOfTime' | 'outOfMoves';
 
@@ -40,6 +41,7 @@ export class GameScene extends Phaser.Scene {
   private statsText: Phaser.GameObjects.Text | null = null;
   private outcome: Outcome = 'playing';
   private timerStarted = false;
+  private paused = false;
   private timeLeftMs = 0;
   private movesLeft = 0;
 
@@ -57,6 +59,7 @@ export class GameScene extends Phaser.Scene {
     this.statsText = null;
     this.outcome = 'playing';
     this.timerStarted = false;
+    this.paused = false;
     this.timeLeftMs = (this.level.timeLimit ?? 0) * 1000;
     this.movesLeft = this.level.moveLimit ?? 0;
 
@@ -70,13 +73,17 @@ export class GameScene extends Phaser.Scene {
     this.input.on(Phaser.Input.Events.POINTER_UP, this.onPointerUp, this);
     this.input.on(Phaser.Input.Events.POINTER_UP_OUTSIDE, this.onPointerUp, this);
     this.scale.on(Phaser.Scale.Events.RESIZE, this.layout, this);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () =>
-      this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this),
-    );
+    this.game.events.on(Phaser.Core.Events.HIDDEN, this.pause, this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.scale.off(Phaser.Scale.Events.RESIZE, this.layout, this);
+      this.game.events.off(Phaser.Core.Events.HIDDEN, this.pause, this);
+    });
   }
 
   update(_: number, delta: number) {
-    if (!this.timerStarted || this.outcome !== 'playing' || !this.level.timeLimit) return;
+    if (!this.timerStarted || this.paused || this.outcome !== 'playing' || !this.level.timeLimit) {
+      return;
+    }
     const secondsBefore = Math.ceil(this.timeLeftMs / 1000);
     this.timeLeftMs = Math.max(0, this.timeLeftMs - delta);
     const seconds = Math.ceil(this.timeLeftMs / 1000);
@@ -139,10 +146,7 @@ export class GameScene extends Phaser.Scene {
     const { width, height } = this.scale;
     const backToLevels = () => this.scene.start('Levels', { chapter: this.level.chapter });
 
-    this.hud = [
-      createTitle(this, 70, `Level ${this.level.number}`, 52),
-      createButton(this, 70, 70, '<', backToLevels, 88, 88).button,
-    ];
+    this.hud = [createTitle(this, 70, `Level ${this.level.number}`, 52)];
     this.statsText = this.add
       .text(width / 2, 140, '', { fontFamily: FONT, fontSize: 34, fontStyle: 'bold' })
       .setOrigin(0.5);
@@ -162,7 +166,43 @@ export class GameScene extends Phaser.Scene {
     peek.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_DOWN, () => this.setPeek(true));
     peek.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_UP, () => this.setPeek(false));
     peek.button.on(Phaser.Input.Events.GAMEOBJECT_POINTER_OUT, () => this.setPeek(false));
-    this.hud.push(peek.button);
+    this.hud.push(peek.button, createButton(this, 70, 70, 'II', () => this.pause(), 88, 88).button);
+    if (this.paused) this.hud.push(...this.createPausePanel(backToLevels));
+  }
+
+  private pause() {
+    if (!this.ready || this.paused || this.outcome !== 'playing') return;
+    this.paused = true;
+    this.setPeek(false);
+    this.cancelDrag();
+    this.buildHud();
+  }
+
+  private resume() {
+    this.paused = false;
+    this.buildHud();
+  }
+
+  private createPausePanel(backToLevels: () => void) {
+    const { width, height } = this.scale;
+    const x = width / 2;
+    const y = height / 2;
+    return [
+      this.add.rectangle(x, y, width, height, COLORS.overlay, 0.75).setInteractive(),
+      createTitle(this, y - 220, 'Paused', 72),
+      createButton(this, x, y - 60, 'Resume', () => this.resume()).button,
+      createButton(this, x, y + 70, 'Restart', () =>
+        this.scene.restart({ level: this.level.number }),
+      ).button,
+      createButton(this, x, y + 200, 'Levels', backToLevels).button,
+    ].map((o) => o.setDepth(PAUSE_DEPTH));
+  }
+
+  private cancelDrag() {
+    if (!this.drag) return;
+    const { group } = this.drag;
+    this.drag = null;
+    this.animateToCells(group, false);
   }
 
   private updateStats() {
@@ -215,11 +255,7 @@ export class GameScene extends Phaser.Scene {
     this.outcome = outcome;
     this.setPeek(false);
     this.pieces.forEach((p) => p.disableInteractive());
-    if (this.drag) {
-      const { group } = this.drag;
-      this.drag = null;
-      this.animateToCells(group, false);
-    }
+    this.cancelDrag();
     this.seams.clear();
     sfx.fail();
     this.pieces.forEach((p) => p.setTint(COLORS.failTint));
@@ -282,7 +318,15 @@ export class GameScene extends Phaser.Scene {
   }
 
   private startDrag(piece: number, pointer: Phaser.Input.Pointer) {
-    if (this.drag || this.busy || this.peekImage.visible || this.outcome !== 'playing') return;
+    if (
+      this.drag ||
+      this.busy ||
+      this.paused ||
+      this.peekImage.visible ||
+      this.outcome !== 'playing'
+    ) {
+      return;
+    }
     this.timerStarted = true;
     const group = this.puzzle.groupOf(piece);
     group.forEach((p) => this.board.bringToTop(this.pieces[p]));
